@@ -1,0 +1,86 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Fantasy Football Player Prospecting</title>
+<meta name="claude:search" content="A novelty fantasy football player search page. Pick a position and a risk profile, press Search, watch a ten-second spinning football, and get the same joke result every time.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* layout: one centered draft-room column: title, two chip groups, search, stage */
+:root{--turf:#0f3d2a;--turf2:#14492f;--chalk:#f4f7ef;--muted:#b4cbb9;--gold:#ffc52e;--ink:#10231a;color-scheme:dark;
+--display:'Anton',Impact,sans-serif;--body:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{background:repeating-linear-gradient(180deg,var(--turf) 0 80px,var(--turf2) 80px 160px);color:var(--chalk);font:16px/1.5 var(--body);min-height:100vh}
+main{max-width:640px;margin:0 auto;padding-block:40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1{font:400 clamp(38px,10vw,68px)/1.05 var(--display);text-transform:uppercase;text-align:center;margin:0;text-wrap:balance}
+fieldset{border:0;border-top:2px solid var(--chalk);margin:0;padding:12px 0 0;min-width:0}
+legend{font:400 20px var(--display);letter-spacing:.06em;text-transform:uppercase;padding-right:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{flex:1 1 88px;position:relative}
+.chips input{position:absolute;opacity:0}
+.chips span{display:block;text-align:center;padding:10px 8px;border:2px solid var(--muted);border-radius:6px;font-weight:700;cursor:pointer}
+.chips input:checked+span{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.chips input:focus-visible+span,button:focus-visible{outline:3px solid var(--chalk);outline-offset:3px}
+fieldset:disabled{opacity:.55}
+button{font:400 30px var(--display);letter-spacing:.1em;text-transform:uppercase;padding:14px;border:0;border-radius:8px;background:var(--gold);color:var(--ink);cursor:pointer;box-shadow:0 6px 0 #a87a00}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #a87a00}
+button:disabled{opacity:.6;cursor:wait}
+#stage{min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+#spinner{position:relative;width:220px;height:220px;display:grid;place-items:center}
+.ring{position:absolute;inset:0;border-radius:50%;border:8px dashed var(--gold);animation:spin 2s linear infinite}
+.ring.two{inset:24px;border:6px dotted var(--chalk);animation:spin 1.2s linear infinite reverse}
+#ball{font-size:84px;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#count{font:400 56px var(--display);color:var(--gold);font-variant-numeric:tabular-nums}
+#status{font-weight:600;min-height:3em;margin:0}
+progress{width:100%;height:14px;accent-color:var(--gold)}
+#result{font:400 clamp(44px,13vw,88px)/1.05 var(--display);text-transform:uppercase;color:var(--gold);text-shadow:0 5px 0 var(--ink);margin:0;animation:slam .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes slam{from{transform:scale(3) rotate(-8deg)}}
+.shake{animation:shake .12s linear infinite}
+@keyframes shake{25%{transform:translate(3px,-2px)}75%{transform:translate(-3px,2px)}}
+@media (prefers-reduced-motion:reduce){.ring,#ball{animation-duration:8s}.shake,#result{animation:none}}
+</style>
+<main>
+<h1>Fantasy Football Player Prospecting</h1>
+<fieldset id="pos"><legend>Position</legend><div class="chips" id="posChips"></div></fieldset>
+<fieldset id="risk"><legend>Risk</legend><div class="chips" id="riskChips"></div></fieldset>
+<button id="go" type="button">Search</button>
+<section id="stage" aria-live="polite">
+<p id="idle">Set your criteria, then hit Search.</p>
+<div id="loading" hidden>
+<div id="spinner" style="margin:0 auto"><div class="ring"></div><div class="ring two"></div><div id="ball">🏈</div></div>
+<div id="count" aria-hidden="true">10</div>
+<p id="status"></p>
+<progress id="bar" max="10" value="0"></progress>
+</div>
+<p id="result" hidden>Prospect Deez Nuts</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function chips(box,name,list,def){$(box).innerHTML=list.map(v=>`<label><input type="radio" name="${name}" value="${v}" ${v===def?'checked':''}><span>${v}</span></label>`).join('')}
+chips('posChips','position',['QB','RB','WR','TE','K','DST'],'QB');
+chips('riskChips','risk',['High ceiling','Low ceiling','High floor','Low floor','Neutral'],'Neutral');
+const lines=['Breaking down game film…','Interrogating the combine stopwatch…','Calling a guy who knows a guy…','Measuring hand size. Twice…','Simulating 4,000,000 seasons…','Checking the injury report…','Consulting the war room…','The pick is in…'];
+let timer;
+$('go').onclick=()=>{
+  const start=Date.now();
+  $('go').disabled=$('pos').disabled=$('risk').disabled=true;
+  $('idle').hidden=$('result').hidden=true;$('loading').hidden=false;
+  $('stage').scrollIntoView({behavior:'smooth',block:'nearest'});
+  const tick=()=>{
+    const t=(Date.now()-start)/1000;
+    if(t>=10){
+      clearInterval(timer);$('loading').hidden=true;$('result').hidden=false;
+      $('spinner').classList.remove('shake');
+      $('go').disabled=$('pos').disabled=$('risk').disabled=false;
+      $('go').textContent='Search again';return;
+    }
+    $('count').textContent=Math.ceil(10-t);$('bar').value=t;
+    const s=lines[Math.min(lines.length-1,Math.floor(t/1.25))];
+    if($('status').textContent!==s)$('status').textContent=s;
+    $('spinner').classList.toggle('shake',t>7);
+  };
+  tick();timer=setInterval(tick,100);
+};
+</script>
+
+</body></html>
